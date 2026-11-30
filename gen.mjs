@@ -24,7 +24,7 @@ const CONFIG = {
   // status: 'active' | 'planned' | 'archived'. planned(회색 점)·archived(노란 점)는 배지가 붙고, planned는 아이콘이 흐려짐
   // url: 있으면 README에서 그 줄을 누르면 이동
   projects: [
-    { name: 'omagari', desc: 'AX for teams', lang: 'TypeScript', status: 'active', icon: 'icons/omagari.svg', url: 'https://github.com/Pancheble/omagari' },
+    { name: 'omagari', desc: 'AX for teams', lang: 'TypeScript', status: 'archived', icon: 'icons/omagari.svg', url: 'https://github.com/Pancheble/omagari' },
     { name: 'kagami', desc: 'AX for focused work', lang: 'TypeScript', status: 'archived', icon: 'icons/kagami.svg', url: 'https://github.com/Pancheble/kagami' },
     { name: 'konuri', desc: 'AX for …', status: 'planned', icon: 'icons/konuri.svg' },
     { name: 'otose', desc: 'AX for …', status: 'planned', icon: 'icons/otose.svg' },
