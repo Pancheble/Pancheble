@@ -26,7 +26,7 @@ const CONFIG = {
   projects: [
     { name: 'omagari', desc: 'AX for teams', lang: 'TypeScript', status: 'archived', icon: 'icons/omagari.svg', url: 'https://github.com/Pancheble/omagari' },
     { name: 'kagami', desc: 'AX for focused work', lang: 'TypeScript', status: 'archived', icon: 'icons/kagami.svg', url: 'https://github.com/Pancheble/kagami' },
-    { name: 'konuri', desc: 'AX for …', lang: 'Python', status: 'active', icon: 'icons/konuri.svg', url: 'https://github.com/Pancheble/konuri' },
+    { name: 'konuri', desc: 'AX for clippers', lang: 'Python', status: 'active', icon: 'icons/konuri.svg', url: 'https://github.com/Pancheble/konuri' },
     { name: 'otose', desc: 'AX for …', status: 'planned', icon: 'icons/otose.svg' },
     { name: 'akeboshi', desc: 'AX for …', status: 'planned', icon: 'icons/akeboshi.svg' },
   ],
