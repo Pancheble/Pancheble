@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --ink: #111111;
+  --muted: #666666;
+  --line: #b3b3b3;
+  --gutter: clamp(1.5rem, 7vw, 7rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --ink: #f2f2f2;
+    --muted: #a3a3a3;
+    --line: #5c5c5c;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  /* 라틴 글자는 Inter, 한글은 Inter에 없으므로 Pretendard로 넘어간다 */
+  font-family: 'Inter Variable', 'Pretendard Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 4rem var(--gutter);
+}
+
+.hero h1 {
+  font-size: clamp(3.25rem, 16vw, 11rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  overflow-wrap: normal;
+  /* 큰 글자의 왼쪽 여백만큼 당겨 아래 문장과 줄을 맞춘다 */
+  margin-left: -0.06em;
+}
+
+.intro {
+  margin-top: clamp(1.5rem, 3vw, 2.75rem);
+  color: var(--muted);
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.links {
+  margin-top: clamp(1.25rem, 2vw, 2rem);
+}
+
+.links a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-weight: 500;
+}
