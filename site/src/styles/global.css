@@ -152,8 +152,26 @@ a:focus-visible {
   }
 }
 
-.intro {
+/* 한 줄에 안 들어가면 링크가 다음 줄 왼쪽으로 내려간다 */
+.intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 32px;
   margin-top: clamp(28px, 3.3vw, 68px);
+}
+
+.to-projects {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: clamp(17px, 1.4vw, 24px);
+  letter-spacing: -0.01em;
+}
+
+.intro {
   color: var(--intro);
   font-size: clamp(19px, 1.95vw, 36px);
   line-height: 1.4;

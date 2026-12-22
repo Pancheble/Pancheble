@@ -1,0 +1,207 @@
+---
+// 프로젝트 구역. 이름, 언어, 상태, 아이콘, 링크는 프로필과 같이 쓰는 projects.json에서,
+// 소개 글은 언어별 파일(../stories)에서 읽는다 (ADR-0002).
+import projects from '../../../projects.json'
+import ko from '../stories/ko.js'
+
+// 카드와 다른, 사이트만의 순서. 여기 없는 프로젝트는 소개 글이 생기면 뒤에 붙는다
+const ORDER = ['konuri', 'omagari', 'kagami']
+const rank = ({ name }) => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length)
+
+const stories = ko
+const t = {
+  title: '프로젝트',
+  status: { active: '진행 중', planned: '예정', archived: '보관됨' },
+  problem: '문제',
+  decision: '결정',
+  result: '결과',
+  archivedBecause: '보관한 이유',
+  github: 'GitHub에서 보기',
+}
+
+// 원본 아이콘은 정사각형 흰 바탕 위의 글자다. 글자가 있는 자리만 남긴다. 적지 않으면 원본의 크기를 그대로 쓴다
+const CROP = { konuri: '218 300 600 420', omagari: '146 318 734 384', kagami: '218 300 600 420' }
+const files = import.meta.glob('../../../icons/*.svg', { query: '?raw', import: 'default', eager: true })
+const iconOf = ({ name, icon }) => {
+  const svg = files[`../../../${icon}`]
+  if (!svg) throw new Error(`${name}: ${icon} 파일이 없다`)
+  return {
+    viewBox: CROP[name] ?? svg.match(/viewBox="([^"]+)"/)[1],
+    // 흰 바탕을 빼고, 두 색을 화면의 색으로 바꿔 다크에서도 보이게 한다
+    body: svg
+      .replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '')
+      .replace(/<rect[^>]*fill="#ffffff"[^>]*\/>/, '')
+      .replaceAll('#1d1d1f', 'currentColor')
+      .replaceAll('#0066cc', 'var(--accent)'),
+  }
+}
+
+const shown = projects
+  .filter(({ name }) => name in stories)
+  .sort((a, b) => rank(a) - rank(b))
+  .map(project => {
+    const story = stories[project.name]
+    return {
+      ...project,
+      ...story,
+      icon: iconOf(project),
+      facts: [project.lang, t.status[project.status]].filter(Boolean).join(' · '),
+      items: [
+        [t.problem, story.problem],
+        [t.decision, story.decision],
+        [t.result, story.result],
+        [t.archivedBecause, project.status === 'archived' && story.archivedBecause],
+      ].filter(([, text]) => text),
+    }
+  })
+---
+
+<section id="projects" class="projects">
+  <h2>{t.title}</h2>
+  {
+    shown.map(({ name, url, summary, facts, period, role, items, icon }) => (
+      <article id={name}>
+        <div class="about">
+          <svg viewBox={icon.viewBox} preserveAspectRatio="xMinYMid meet" aria-hidden="true" set:html={icon.body} />
+          <h3>{name}</h3>
+          <p class="summary">{summary}</p>
+          <p class="facts">{facts}</p>
+        </div>
+        <div class="story">
+          <p class="when">
+            {period} · {role}
+          </p>
+          <dl>
+            {items.map(([label, text]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          {url && (
+            <p class="more">
+              <a href={url} aria-label={`${name} ${t.github}`}>
+                {t.github}
+              </a>
+            </p>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</section>
+
+<style>
+  .projects {
+    /* 나머지 색과 좌우 여백은 global.css의 것을 쓴다 */
+    --sub: #6e6e73;
+    --rule: #d2d2d7;
+    --underline: #b0b0b5;
+    padding: clamp(72px, 8.9vw, 176px) var(--gutter);
+    font-size: clamp(17px, 1.25vw, 22px);
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .projects {
+      --sub: #98989d;
+      --rule: #3a3a3c;
+      --underline: #6e6e73;
+    }
+  }
+
+  h2 {
+    margin: 0 0 clamp(40px, 5vw, 96px);
+    font-size: clamp(40px, 5.6vw, 112px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  /* 한 줄에 안 들어가면 저절로 위아래로 쌓인다 */
+  article {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px clamp(32px, 5.6vw, 112px);
+    padding-block: clamp(36px, 4.4vw, 88px);
+    border-top: 1px solid var(--rule);
+  }
+
+  .about {
+    flex: 4 1 280px;
+    min-width: 0;
+  }
+
+  .story {
+    flex: 8 1 min(100%, 480px);
+    min-width: 0;
+  }
+
+  svg {
+    display: block;
+    width: auto;
+    height: clamp(44px, 4.4vw, 80px);
+    margin-bottom: 24px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(28px, 2.5vw, 48px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .summary {
+    margin-top: 6px;
+    color: var(--intro);
+  }
+
+  .facts {
+    margin-top: 20px;
+    color: var(--sub);
+  }
+
+  .when {
+    margin-bottom: clamp(24px, 2.8vw, 56px);
+    color: var(--sub);
+  }
+
+  dl {
+    display: grid;
+    gap: clamp(20px, 2.2vw, 40px);
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+
+  dt {
+    flex: 0 0 7em;
+    font-weight: 600;
+  }
+
+  dd {
+    flex: 1 1 260px;
+    max-width: 38em;
+    margin: 0;
+    color: var(--intro);
+  }
+
+  .more {
+    margin-top: 24px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.3em;
+  }
+</style>
