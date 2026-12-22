@@ -19,19 +19,15 @@ const CONFIG = {
     am: { image: 'images/banner-am.jpg' },
     pm: { image: 'images/banner-pm.jpg' },
   },
-  // 프로젝트 카드 한 장에 한 줄씩, 이 순서대로
-  // icon: 레포 안 이미지 경로(svg·png·jpg·webp). 비우면 이름 첫 글자를 넣음
-  // status: 'active' | 'planned' | 'archived'. planned(회색 점)·archived(노란 점)는 배지가 붙고, planned는 아이콘이 흐려짐
-  // url: 있으면 README에서 그 줄을 누르면 이동
-  projects: [
-    { name: 'omagari', desc: 'AX for teams', lang: 'TypeScript', status: 'archived', icon: 'icons/omagari.svg', url: 'https://github.com/Pancheble/omagari' },
-    { name: 'kagami', desc: 'AX for focused work', lang: 'TypeScript', status: 'archived', icon: 'icons/kagami.svg', url: 'https://github.com/Pancheble/kagami' },
-    { name: 'konuri', desc: 'AX for clippers', lang: 'Python', status: 'active', icon: 'icons/konuri.svg', url: 'https://github.com/Pancheble/konuri' },
-    { name: 'otose', desc: 'AX for …', status: 'planned', icon: 'icons/otose.svg' },
-    { name: 'akeboshi', desc: 'AX for …', status: 'planned', icon: 'icons/akeboshi.svg' },
-  ],
 }
 // ─────────────────────────────────────────────────────────────
+
+// 프로젝트 정보의 원본은 projects.json 하나(사이트와 같이 씀, ADR-0002). 프로젝트 카드 한 장에 한 줄씩, 적힌 순서대로
+// desc: 카드만 쓰는 영어 한 줄 설명
+// icon: 레포 안 이미지 경로(svg·png·jpg·webp). 비우면 이름 첫 글자를 넣음
+// status: 'active' | 'planned' | 'archived'. planned(회색 점)·archived(노란 점)는 배지가 붙고, planned는 아이콘이 흐려짐
+// url: 있으면 README에서 그 줄을 누르면 이동
+const PROJECTS = JSON.parse(readFileSync('projects.json', 'utf8'))
 
 // 지금이 한국 시각 오전이면 am, 오후면 pm 그림. BANNER=am|pm 으로 강제할 수 있음(미리보기용)
 const HALF = process.env.BANNER || (new Date(Date.now() + 9 * 3600e3).getUTCHours() < 12 ? 'am' : 'pm')
@@ -290,7 +286,7 @@ const picture = (name, alt, tight) => tight
   <source media="(prefers-color-scheme: dark)" srcset="assets/${name}-dark.svg">
   <img src="assets/${name}-light.svg" width="100%" alt="${esc(alt)}">
 </picture>`
-const projectsBlock = () => `<p>${picture('projects-0', 'Projects - Veritas', true)}${CONFIG.projects.map((p, i) => {
+const projectsBlock = () => `<p>${picture('projects-0', 'Projects - Veritas', true)}${PROJECTS.map((p, i) => {
   const pic = picture(`projects-${i + 1}`, p.name, true)
   return p.url ? `<a href="${esc(p.url)}">${pic}</a>` : pic
 }).join('')}</p>`
@@ -316,7 +312,7 @@ const { GH_USER, GITHUB_TOKEN } = process.env
 const d = GITHUB_TOKEN ? await fetchData(GH_USER, GITHUB_TOKEN) : DEMO
 const cards = {
   header, stats, hours, 'projects-0': projectsHead,
-  ...Object.fromEntries(CONFIG.projects.map((p, i, all) => [`projects-${i + 1}`, projectRow(p, i, i === all.length - 1)])),
+  ...Object.fromEntries(PROJECTS.map((p, i, all) => [`projects-${i + 1}`, projectRow(p, i, i === all.length - 1)])),
   ...(BANNER.image && { banner }),
 }
 const out = []
