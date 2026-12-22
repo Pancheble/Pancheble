@@ -28,7 +28,7 @@ function render() {
   if (cached) return cached
   const before = snapshotRepo()
   const dir = mkdtempSync(join(tmpdir(), 'profile-test-'))
-  for (const f of ['gen.mjs']) cpSync(join(ROOT, f), join(dir, f))
+  for (const f of ['gen.mjs', 'projects.json']) cpSync(join(ROOT, f), join(dir, f))
   for (const d of ['images', 'icons']) cpSync(join(ROOT, d), join(dir, d), { recursive: true })
   // 복사본의 README 칸은 비워 둔다. 채워진 것이 생성기가 쓴 결과인지 보려고
   const emptied = readFileSync(join(ROOT, 'README.md'), 'utf8')
