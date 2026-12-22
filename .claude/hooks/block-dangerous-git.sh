@@ -1,6 +1,6 @@
 #!/bin/bash
 # mattpocock/skills의 git-guardrails-claude-code를 이 레포에 맞게 고친 것.
-# 일반 push는 허용하고 강제 push만 막는다. 스쿼시로 합친 브랜치를 지워야 해서 branch -D도 허용한다.
+# 일반 push는 허용하고 강제 push만 막는다. 스쿼시 머지된 브랜치를 지워야 해서 branch -D도 허용한다.
 
 COMMAND=$(jq -r '.tool_input.command // empty')
 

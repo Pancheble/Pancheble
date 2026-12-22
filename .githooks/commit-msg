@@ -1,5 +1,7 @@
 #!/bin/sh
-# 커밋 제목 검사. 규칙은 AGENTS.md의 "Git 규칙". 규칙을 바꾸면 여기도 같이 바꾼다.
+# 커밋 제목 검사. 규칙은 AGENTS.md의 "Git 규칙".
+# 규칙을 바꾸면 여기와 .github/workflows/pr-title.yml을 같이 바꾼다.
+TYPES='feat|fix|docs|refactor|test|chore|ci|perf'
 MAX=50
 title=$(sed -n '/^[[:space:]]*$/d;/^#/d;p;q' "$1")
 
@@ -14,17 +16,22 @@ fail() {
   {
     echo "커밋 제목이 규칙에 맞지 않습니다: $1"
     echo "  받은 제목: $title"
-    echo "  형식: 한국어 요약, ${MAX}자 안쪽, 끝에 마침표 없음"
-    echo "  예: omagari에 Archived 배지"
+    echo "  형식: 접두사(범위): 요약   (범위는 선택, 요약은 한국어 ${MAX}자 안쪽, 끝에 마침표 없음)"
+    echo "  접두사: $(echo "$TYPES" | tr '|' ' ')"
+    echo "  예: feat(banner): 오전 그림 교체"
   } >&2
   exit 1
 }
 
-# 바이트가 아니라 글자 수: UTF-8의 이어지는 바이트(0x80-0xBF)를 빼고 센다
-len=$(printf '%s' "$title" | LC_ALL=C tr -d '\200-\277' | LC_ALL=C wc -c | tr -d ' ')
-[ "$len" -le "$MAX" ] || fail "${len}자입니다"
+prefix="^($TYPES)(\([a-z0-9-]+\))?!?: "
+printf '%s\n' "$title" | LC_ALL=C grep -Eq "${prefix}[^ ]" || fail "접두사나 범위 형식이 다릅니다"
+summary=$(printf '%s\n' "$title" | LC_ALL=C sed -E "s/$prefix//")
 
-case $title in
+# 바이트가 아니라 글자 수: UTF-8의 이어지는 바이트(0x80-0xBF)를 빼고 센다
+len=$(printf '%s' "$summary" | LC_ALL=C tr -d '\200-\277' | LC_ALL=C wc -c | tr -d ' ')
+[ "$len" -le "$MAX" ] || fail "요약이 ${len}자입니다"
+
+case $summary in
   *.|*。) fail "끝에 마침표가 있습니다" ;;
 esac
 exit 0
