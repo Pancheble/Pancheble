@@ -1,0 +1,82 @@
+---
+// 연락처 구역 (디자인 시안 3-1)
+import { email, github } from '../site.js'
+
+const contacts = [
+  ['이메일', `mailto:${email}`, email],
+  ['GitHub', github, github.replace('https://', '')],
+]
+---
+
+<section id="contact" class="contact">
+  <h2>연락처</h2>
+  <dl>
+    {
+      contacts.map(([label, href, text]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>
+            <a href={href}>{text}</a>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  /* 두 칸의 너비와 간격은 프로젝트 구역과 같아 줄이 맞는다 */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px clamp(32px, 5.6vw, 112px);
+    padding: clamp(72px, 8.9vw, 176px) var(--gutter);
+    font-size: clamp(17px, 1.25vw, 22px);
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    flex: 4 1 280px;
+    margin: 0;
+    font-size: clamp(40px, 5.6vw, 112px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  dl {
+    flex: 8 1 min(100%, 480px);
+    min-width: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 24px;
+    padding-block: clamp(20px, 2.2vw, 44px);
+    border-top: 1px solid var(--rule);
+  }
+
+  dt {
+    flex: 0 0 7em;
+    font-weight: 600;
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(21px, 2.5vw, 48px);
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.3em;
+  }
+</style>
