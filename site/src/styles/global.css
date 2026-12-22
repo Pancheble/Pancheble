@@ -1,18 +1,18 @@
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
-  --ink: #111111;
-  --muted: #666666;
-  --line: #b3b3b3;
-  --gutter: clamp(1.5rem, 7vw, 7rem);
+  --ink: #1d1d1f;
+  --intro: #333333;
+  --accent: #0066cc;
+  --gutter: clamp(24px, 4.4vw, 88px);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111111;
-    --ink: #f2f2f2;
-    --muted: #a3a3a3;
-    --line: #5c5c5c;
+    --ink: #f5f5f7;
+    --intro: #c7c7cc;
+    --accent: #2997ff;
   }
 }
 
@@ -42,54 +42,121 @@ p {
 
 a {
   color: inherit;
-  text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-decoration: none;
 }
 
 a:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent);
 }
 
 a:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 2px;
 }
 
+/* 첫 화면: 위에는 메뉴, 아래에는 글자 묶음 (디자인 시안 1-7) */
 .hero {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 4rem var(--gutter);
+  padding: var(--gutter);
+  padding-top: clamp(16px, 2.2vw, 44px);
 }
 
-.hero h1 {
-  font-size: clamp(3.25rem, 16vw, 11rem);
+.hero nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(20px, 2.2vw, 40px);
+  font-size: 17px;
+  line-height: normal;
+  letter-spacing: -0.01em;
+}
+
+.hero nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* 메뉴와 글자 묶음 사이는 최소 48px */
+.hero-text {
+  padding-top: 48px;
+}
+
+.headline {
+  display: grid;
+  /* 큰 글자의 왼쪽 여백만큼 당겨 아래 문장과 줄을 맞춘다 */
+  margin-left: -0.05em;
+  font-size: min(18vw, calc(60px + 8.4vw), 260px);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.055em;
-  overflow-wrap: normal;
-  /* 큰 글자의 왼쪽 여백만큼 당겨 아래 문장과 줄을 맞춘다 */
-  margin-left: -0.06em;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.headline h1,
+.phrase {
+  grid-area: 1 / 1;
+}
+
+/* 이름은 세 줄 가운데 마지막 줄 자리에 놓는다 */
+.headline h1 {
+  align-self: end;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.phrase,
+.words {
+  display: grid;
+  justify-items: start;
+}
+
+.words > * {
+  grid-area: 1 / 1;
+}
+
+/* 큰 글자 전환: 아래에서 또렷해지며 올라오고, 흐려지며 위로 사라진다 */
+.k {
+  opacity: 0;
+  transform: translateY(0.14em);
+  filter: blur(0.07em);
+}
+
+.k.on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.7s ease;
+}
+
+.k.out {
+  opacity: 0;
+  transform: translateY(-0.14em);
+  filter: blur(0.07em);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s ease-in,
+    filter 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k.on,
+  .k.out {
+    transition: none;
+  }
 }
 
 .intro {
-  margin-top: clamp(1.5rem, 3vw, 2.75rem);
-  color: var(--muted);
-  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  margin-top: clamp(28px, 3.3vw, 68px);
+  color: var(--intro);
+  font-size: clamp(19px, 1.95vw, 36px);
+  line-height: 1.4;
   letter-spacing: -0.01em;
   text-wrap: balance;
-}
-
-.links {
-  margin-top: clamp(1.25rem, 2vw, 2rem);
-}
-
-.links a {
-  display: inline-block;
-  padding-block: 0.5rem;
-  font-weight: 500;
 }

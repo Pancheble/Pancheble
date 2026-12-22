@@ -11,7 +11,7 @@ for (const javaScriptEnabled of [true, false]) {
       await page.goto('./')
       await expect(page).toHaveTitle('BaekChan')
       await expect(page.getByRole('heading', { level: 1, name: 'BaekChan', exact: true })).toBeVisible()
-      await expect(page.getByText('사람과 AI 에이전트가 함께 일하는 도구를 만듭니다.')).toBeVisible()
+      await expect(page.getByText('일하는 방식을 AI로 바꾸는 도구를 만듭니다.')).toBeVisible()
       const github = page.getByRole('link', { name: 'GitHub' })
       await expect(github).toBeVisible()
       await expect(github).toHaveAttribute('href', GITHUB)
@@ -134,3 +134,130 @@ test('키보드로 모든 링크에 닿고 지금 위치가 보인다', async ({
     expect(focused.outlineColor).not.toBe(await page.evaluate(() => getComputedStyle(document.body).backgroundColor))
   }
 })
+
+// 큰 글자 자리에서 지금 다 나타나 있는 글자. 사라지거나 나타나는 중이면 아직 세지 않는다
+const shown = page =>
+  page.locator('.headline').evaluate(headline =>
+    [...headline.querySelectorAll('.k')]
+      .filter(el => getComputedStyle(el).opacity === '1')
+      // innerText는 <br>을 줄 바꿈으로 준다
+      .map(el => el.innerText.replace(/\s+/g, ' ').trim())
+      .join(' '),
+  )
+
+const CYCLE = [
+  { text: 'BaekChan', ms: 4000 },
+  { text: 'Jobless, but AX-ing teams', ms: 2500 },
+  { text: 'Jobless, but AX-ing focus', ms: 2500 },
+  { text: 'Jobless, but AX-ing clips', ms: 2500 },
+  { text: 'Jobless, but AX-ing everything', ms: 2500 },
+]
+
+// 시계를 세워 두고 연다. 그 뒤로는 runFor로 보낸 시간만 흐른다
+async function openFrozen(page) {
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(1000)
+  await page.goto('./')
+}
+
+test('큰 글자가 정한 순서와 시간으로 바뀌고 처음으로 돌아온다', async ({ page }) => {
+  await openFrozen(page)
+  for (const { text, ms } of [...CYCLE, ...CYCLE.slice(0, 2)]) {
+    await expect.poll(() => shown(page)).toBe(text)
+    // 머무는 시간이 다 되기 직전까지는 그대로다
+    await page.clock.runFor(ms - 1)
+    expect(await shown(page)).toBe(text)
+    await page.clock.runFor(1)
+  }
+})
+
+for (const width of [320, 390, 1440]) {
+  test(`폭 ${width}에서 글자가 바뀌어도 아래가 밀리지 않고 가로로 넘치지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 })
+    await openFrozen(page)
+    await page.evaluate(() => document.fonts.ready)
+    const measure = () =>
+      page.evaluate(() => ({
+        intro: document.querySelector('.intro').getBoundingClientRect().top,
+        height: document.documentElement.scrollHeight,
+        overflow: [...document.body.querySelectorAll('*')]
+          .filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth)
+          .map(el => el.textContent.trim()),
+        scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }))
+    const first = await measure()
+    for (const { text, ms } of CYCLE) {
+      await expect.poll(() => shown(page)).toBe(text)
+      expect(await measure()).toEqual({ ...first, overflow: [], scroll: 0 })
+      await page.clock.runFor(ms)
+    }
+  })
+}
+
+test('동작 줄이기를 켜면 이름에 멈춘다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openFrozen(page)
+  await page.clock.runFor(60_000)
+  expect(await shown(page)).toBe('BaekChan')
+})
+
+test('보는 중에 동작 줄이기를 켜면 이름으로 돌아오고, 끄면 다시 돈다', async ({ page }) => {
+  await openFrozen(page)
+  await page.clock.runFor(4000)
+  await expect.poll(() => shown(page)).toBe(CYCLE[1].text)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => shown(page)).toBe('BaekChan')
+  await page.clock.runFor(60_000)
+  expect(await shown(page)).toBe('BaekChan')
+  // 설정이 바뀐 것은 페이지에 조금 늦게 닿는다. 화면은 그대로 이름이라, 닿은 것을 따로 기다린 뒤 시계를 돌린다.
+  // 페이지보다 늦게 건 listener라 페이지의 것이 먼저 돈다
+  await page.evaluate(() => {
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => (window.motionBack = true))
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForFunction(() => window.motionBack, null, { polling: 100 })
+  await page.clock.runFor(4000)
+  await expect.poll(() => shown(page)).toBe(CYCLE[1].text)
+})
+
+test.describe('스크립트 꺼짐', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('큰 글자는 이름에 멈춘다', async ({ page }) => {
+    await page.goto('./')
+    // 페이지의 스크립트만 꺼지고, 여기서 읽는 것은 된다
+    expect(await shown(page)).toBe('BaekChan')
+  })
+})
+
+test('화면 낭독기에는 이름만 제목으로 읽히고 바뀌는 글자는 읽히지 않는다', async ({ page }) => {
+  await openFrozen(page)
+  for (const { ms } of CYCLE) {
+    const read = await page.locator('body').ariaSnapshot()
+    expect(read.match(/BaekChan/g)).toHaveLength(1)
+    expect(read).toContain('heading "BaekChan" [level=1]')
+    expect(read).not.toMatch(/Jobless|AX-ing|teams|focus|clips|everything/)
+    expect(read).not.toContain('alert')
+    await page.clock.runFor(ms)
+  }
+  await expect(page.locator('[aria-live]')).toHaveCount(0)
+})
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`폭 ${width}에서 메뉴는 오른쪽 위, 글자 묶음은 왼쪽 아래다`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./', { waitUntil: 'networkidle' })
+    const box = selector => page.locator(selector).boundingBox()
+    const menu = await box('nav a')
+    const headline = await box('.headline')
+    const intro = await box('.intro')
+    const gutter = Math.min(Math.max(24, width * 0.044), 88)
+    expect(menu.x + menu.width).toBeCloseTo(width - gutter, 0)
+    expect(menu.y).toBeCloseTo(Math.min(Math.max(16, width * 0.022), 44), 0)
+    expect(menu.height).toBeGreaterThanOrEqual(44)
+    expect(intro.x).toBeCloseTo(gutter, 0)
+    expect(intro.y + intro.height).toBeCloseTo(height - gutter, 0)
+    expect(headline.y - (menu.y + menu.height)).toBeGreaterThanOrEqual(48)
+    expect(intro.y).toBeGreaterThan(headline.y + headline.height)
+  })
+}
