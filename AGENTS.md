@@ -2,7 +2,7 @@
 
 ## 프로젝트
 
-GitHub 프로필 첫 화면. 포트폴리오 사이트도 여기에 올릴 예정이다(`docs/idea.md`). `gen.mjs`가 통계, 커밋 시간대, 프로젝트, 배너 카드를 SVG로 그리고, GitHub Actions(`.github/workflows/profile.yml`)가 하루 두 번 다시 그려 `main`에 커밋한다.
+GitHub 프로필 첫 화면과 포트폴리오 사이트. `gen.mjs`가 통계, 커밋 시간대, 프로젝트, 배너 카드를 SVG로 그리고, GitHub Actions(`.github/workflows/profile.yml`)가 하루 두 번 다시 그려 `main`에 커밋한다. 사이트는 `site/`의 Astro 페이지이고, `site/`나 `icons/`가 `main`에서 바뀌면 `.github/workflows/site.yml`이 GitHub Pages에 배포한다.
 
 ## 기획과 찾기
 
@@ -43,6 +43,12 @@ GitHub 프로필 첫 화면. 포트폴리오 사이트도 여기에 올릴 예�
 - `node --test test/gen.test.mjs`: 토큰 없이 데모로 돌려 카드의 라이트·다크 쌍, README 칸, 가리키는 그림을 확인한다. 임시 폴더의 복사본에서 돈다
 
 `node gen.mjs`는 `assets/`를 지우고 다시 만들며 README의 `banner`, `projects` 칸을 다시 쓴다. 이 결과는 작업 브랜치에 커밋하지 않는다(자동 커밋과 충돌한다). 레포 밖의 복사본에서 돌리는 것이 가장 안전하다.
+
+사이트가 바뀌면 `site/`에서 돌린다.
+
+- `npm ci`: 처음 한 번. Chromium이 없으면 `npx playwright install chromium`도 한다
+- `npm run dev`: `http://localhost:4321/Pancheble/`에 띄워 라이트, 다크, 휴대폰 폭을 눈으로 본다
+- `npm test`: `/Pancheble/` 아래와 맨 위 주소로 각각 빌드해 브라우저로 확인한다. 만들어진 파일은 커밋하지 않는다
 
 ### 이 레포에서 조심할 것
 

@@ -1,0 +1,27 @@
+---
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/pretendard/dynamic-subset.css'
+import '../styles/global.css'
+
+const name = 'BaekChan'
+const intro = '사람과 AI 에이전트가 함께 일하는 도구를 만듭니다.'
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1 lang="en">{name}</h1>
+        <p class="intro">{intro}</p>
+        <p class="links"><a href="https://github.com/Pancheble">GitHub</a></p>
+      </section>
+    </main>
+  </body>
+</html>
