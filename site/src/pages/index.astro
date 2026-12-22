@@ -5,7 +5,9 @@ import '../styles/global.css'
 import Projects from '../components/Projects.astro'
 
 const name = 'BaekChan'
-const intro = '사람과 AI 에이전트가 함께 일하는 도구를 만듭니다.'
+const intro = '일하는 방식을 AI로 바꾸는 도구를 만듭니다.'
+// 'Jobless, but AX-ing' 뒤에서 도는 마지막 단어. omagari, kagami, konuri에서 왔다
+const words = ['teams', 'focus', 'clips', 'everything']
 ---
 
 <!doctype html>
@@ -19,11 +21,58 @@ const intro = '사람과 AI 에이전트가 함께 일하는 도구를 만듭니
   <body>
     <main>
       <section class="hero">
-        <h1 lang="en">{name}</h1>
-        <p class="intro">{intro}</p>
-        <p class="links"><a href="https://github.com/Pancheble">GitHub</a></p>
+        <nav aria-label="사이트 메뉴">
+          <a href="https://github.com/Pancheble">GitHub</a>
+        </nav>
+        <div class="hero-text">
+          {/* 모든 글자를 같은 칸에 겹쳐 두어, 바뀌어도 세 줄 높이가 그대로다.
+              스크립트가 없으면 처음에 on인 이름만 보인다 */}
+          <div class="headline" lang="en">
+            <h1 class="k on">{name}</h1>
+            <div class="phrase" aria-hidden="true">
+              <div class="k prefix">Jobless,<br />but AX-ing</div>
+              <div class="words">{words.map(word => <div class="k">{word}</div>)}</div>
+            </div>
+          </div>
+          <p class="intro">{intro}</p>
+        </div>
       </section>
       <Projects />
     </main>
+    <script>
+      const name = document.querySelector('.headline h1')!
+      const prefix = document.querySelector('.headline .prefix')!
+      const frames = [name, ...document.querySelectorAll('.headline .words .k')]
+      const still = matchMedia('(prefers-reduced-motion: reduce)')
+      let timer: number | undefined
+
+      // on은 지금 글자, out은 막 사라지는 글자. 그 밖은 아래에서 올라올 차례를 기다린다
+      function show(index: number, last = -1) {
+        frames.forEach((el, n) => {
+          el.classList.toggle('on', n === index)
+          el.classList.toggle('out', n === last)
+        })
+        prefix.classList.toggle('on', index > 0)
+        prefix.classList.toggle('out', index === 0 && last > 0)
+      }
+
+      // 이름은 4초, 나머지는 2.5초 머문다
+      function wait(index: number) {
+        timer = window.setTimeout(() => {
+          const next = (index + 1) % frames.length
+          show(next, index)
+          wait(next)
+        }, index === 0 ? 4000 : 2500)
+      }
+
+      function start() {
+        clearTimeout(timer)
+        show(0)
+        if (!still.matches) wait(0)
+      }
+
+      still.addEventListener('change', start)
+      start()
+    </script>
   </body>
 </html>
