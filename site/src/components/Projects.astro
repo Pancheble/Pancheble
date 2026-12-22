@@ -94,14 +94,11 @@ const shown = projects
 
 <style>
   .projects {
-    --text: #1d1d1f;
-    --body: #333333;
+    /* 나머지 색과 좌우 여백은 global.css의 것을 쓴다 */
     --sub: #6e6e73;
     --rule: #d2d2d7;
     --underline: #b0b0b5;
-    --accent: #0066cc;
-    padding: clamp(72px, 8.9vw, 176px) clamp(24px, 4.4vw, 88px);
-    color: var(--text);
+    padding: clamp(72px, 8.9vw, 176px) var(--gutter);
     font-size: clamp(17px, 1.25vw, 22px);
     line-height: 1.65;
     letter-spacing: -0.01em;
@@ -109,12 +106,9 @@ const shown = projects
 
   @media (prefers-color-scheme: dark) {
     .projects {
-      --text: #f5f5f7;
-      --body: #c7c7cc;
       --sub: #98989d;
       --rule: #3a3a3c;
       --underline: #6e6e73;
-      --accent: #2997ff;
     }
   }
 
@@ -162,7 +156,7 @@ const shown = projects
 
   .summary {
     margin-top: 6px;
-    color: var(--body);
+    color: var(--intro);
   }
 
   .facts {
@@ -196,7 +190,7 @@ const shown = projects
     flex: 1 1 260px;
     max-width: 38em;
     margin: 0;
-    color: var(--body);
+    color: var(--intro);
   }
 
   .more {
@@ -207,14 +201,7 @@ const shown = projects
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    text-decoration-color: var(--underline);
-  }
-
-  a:hover {
-    color: var(--accent);
-  }
-
-  a:focus-visible {
-    outline-color: var(--accent);
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.3em;
   }
 </style>

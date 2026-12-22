@@ -28,6 +28,16 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(section(page).getByRole('heading', { level: 3 })).toHaveText(NAMES)
     })
 
+    for (const link of ['프로젝트', '프로젝트 보기']) {
+      test(`첫 화면의 "${link}"를 누르면 프로젝트 구역으로 간다`, async ({ page }) => {
+        await page.goto('./')
+        await expect(section(page)).not.toBeInViewport()
+        await page.getByRole('link', { name: link, exact: true }).click()
+        await expect(page.getByRole('heading', { level: 2, name: '프로젝트', exact: true })).toBeInViewport()
+        await expect(page).toHaveURL(/#projects$/)
+      })
+    }
+
     for (const name of NAMES) {
       test(`${name}의 정보, 소개 글, 링크가 보인다`, async ({ page }) => {
         const { lang, status, url } = infoOf(name)
@@ -44,7 +54,9 @@ for (const javaScriptEnabled of [true, false]) {
           await expect(item(box, '보관한 이유')).toHaveText(/\S/)
         }
         expect(url).toBe(`https://github.com/Pancheble/${name}`)
-        await expect(box.getByRole('link', { name: `${name} GitHub에서 보기` })).toHaveAttribute('href', url)
+        const link = box.getByRole('link', { name: `${name} GitHub에서 보기` })
+        await expect(link).toHaveAttribute('href', url)
+        await expect(link).toHaveCSS('text-decoration-line', 'underline')
       })
     }
   })
