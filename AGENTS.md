@@ -2,7 +2,7 @@
 
 ## 프로젝트
 
-GitHub 프로필 첫 화면. `gen.mjs`가 통계, 커밋 시간대, 프로젝트, 배너 카드를 SVG로 그리고, GitHub Actions(`.github/workflows/profile.yml`)가 하루 두 번 다시 그려 `main`에 커밋한다.
+GitHub 프로필 첫 화면. 포트폴리오 사이트도 여기에 올릴 예정이다(`docs/idea.md`). `gen.mjs`가 통계, 커밋 시간대, 프로젝트, 배너 카드를 SVG로 그리고, GitHub Actions(`.github/workflows/profile.yml`)가 하루 두 번 다시 그려 `main`에 커밋한다.
 
 ## 기획과 찾기
 
