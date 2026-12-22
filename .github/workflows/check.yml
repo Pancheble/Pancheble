@@ -1,0 +1,12 @@
+name: check
+# PR마다 프로필 생성기의 문법과 테스트를 본다. 필수 검사로는 걸지 않는다(AGENTS.md "GitHub 규칙")
+on:
+  pull_request:
+permissions: { contents: read }
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check gen.mjs
+      - run: node --test test/gen.test.mjs
