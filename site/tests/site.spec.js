@@ -12,7 +12,7 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(page).toHaveTitle('BaekChan')
       await expect(page.getByRole('heading', { level: 1, name: 'BaekChan', exact: true })).toBeVisible()
       await expect(page.getByText('사람과 AI 에이전트가 함께 일하는 도구를 만듭니다.')).toBeVisible()
-      const github = page.getByRole('link', { name: 'GitHub' })
+      const github = page.getByRole('link', { name: 'GitHub', exact: true })
       await expect(github).toBeVisible()
       await expect(github).toHaveAttribute('href', GITHUB)
     })
