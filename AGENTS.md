@@ -70,7 +70,7 @@ GitHub 프로필 첫 화면. 포트폴리오 사이트도 여기에 올릴 예�
 |---|---|
 | 접두사 | feat, fix, docs, refactor, test, chore, ci, perf |
 | 커밋 제목 | `접두사(범위): 요약`. 범위는 선택(소문자, 숫자, 하이픈). 요약은 한국어, 50자 안쪽, 끝에 마침표 없음. 예: `feat(banner): 오전 그림 교체` |
-| 범위 이름 | 구성 요소 이름. `/to-spec` 뒤에 정한다 |
+| 범위 이름 | 구성 요소 이름: `profile`(프로필 카드와 자동 갱신), `site`(포트폴리오 사이트), `projects`(둘이 같이 쓰는 프로젝트 정보). 더 좁게 `banner`처럼 써도 된다 |
 | 커밋 본문 | 왜 바꿨는지. 이슈가 있으면 `Refs #이슈` |
 | 깨지는 변경 | 제목에 `!`, 본문에 `BREAKING CHANGE:` |
 | 브랜치 | `main` 하나. 작업은 `접두사/이슈번호-짧은-영문-설명`. 이슈가 없으면 번호를 뺀다. 클라우드 세션처럼 브랜치가 정해져 있으면 그것을 쓴다 |
@@ -89,7 +89,7 @@ Git 규칙을 바꾸면 같은 변경에서 `.githooks/commit-msg`와 PR 제목 
 |---|---|
 | 합치기 | PR로 `main`에, 스쿼시 머지만. 커밋 제목은 PR 제목, 본문은 PR 본문. 머지하면 브랜치 삭제 |
 | PR | 제목은 커밋 제목 형식(Actions가 검사). 본문은 템플릿대로. 작업 중이면 초안 PR |
-| 라벨 | `type:*`(접두사마다), `size:s·m·l`, `ready-for-agent`. `area:*`와 `stage:*`는 `/to-spec` 뒤에 정한다 |
+| 라벨 | `type:*`(접두사마다), `size:s·m·l`, `ready-for-agent`, `area:profile·site·projects`, `stage:1`(한국어판)·`stage:2`(영어판). 마일스톤은 단계마다 하나 |
 | 보드 | Todo, In Progress, In Review, Done |
 | `main` 브랜치 규칙 | 삭제와 강제 push 금지, 한 줄 기록 |
 | 라이선스 | 코드는 MIT. 배너 그림은 제외(`images/README.md`) |
