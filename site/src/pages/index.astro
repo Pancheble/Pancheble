@@ -3,9 +3,9 @@ import '@fontsource-variable/inter/wght.css'
 import '@fontsource-variable/pretendard/dynamic-subset.css'
 import '../styles/global.css'
 import Projects from '../components/Projects.astro'
+import Contact from '../components/Contact.astro'
+import { name, intro, github, url } from '../site.js'
 
-const name = 'BaekChan'
-const intro = '일하는 방식을 AI로 바꾸는 도구를 만듭니다.'
 // 'Jobless, but AX-ing' 뒤에서 도는 마지막 단어. omagari, kagami, konuri에서 왔다
 const words = ['teams', 'focus', 'clips', 'everything']
 ---
@@ -16,6 +16,15 @@ const words = ['teams', 'focus', 'clips', 'everything']
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{name}</title>
+    <meta name="description" content={intro} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={intro} />
+    <meta property="og:image" content={`${url}og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
   </head>
   <body>
@@ -23,7 +32,8 @@ const words = ['teams', 'focus', 'clips', 'everything']
       <section class="hero">
         <nav aria-label="사이트 메뉴">
           <a href="#projects">프로젝트</a>
-          <a href="https://github.com/Pancheble">GitHub</a>
+          <a href="#contact">연락처</a>
+          <a href={github}>GitHub</a>
         </nav>
         <div class="hero-text">
           {/* 모든 글자를 같은 칸에 겹쳐 두어, 바뀌어도 세 줄 높이가 그대로다.
@@ -47,6 +57,7 @@ const words = ['teams', 'focus', 'clips', 'everything']
         </div>
       </section>
       <Projects />
+      <Contact />
     </main>
     <script>
       const name = document.querySelector('.headline h1')!

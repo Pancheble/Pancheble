@@ -249,7 +249,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.goto('./', { waitUntil: 'networkidle' })
     const box = selector => page.locator(selector).boundingBox()
     const links = await page.locator('nav a').all()
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(3)
     const menus = await Promise.all(links.map(link => link.boundingBox()))
     const menu = menus.at(-1)
     const headline = await box('.headline')
@@ -262,7 +262,9 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       expect(y).toBeCloseTo(Math.min(Math.max(16, width * 0.022), 44), 0)
       expect(height).toBeGreaterThanOrEqual(44)
     }
-    expect(menu.x - (menus[0].x + menus[0].width)).toBeCloseTo(Math.min(Math.max(20, width * 0.022), 40), 0)
+    for (const [i, next] of menus.slice(1).entries()) {
+      expect(next.x - (menus[i].x + menus[i].width)).toBeCloseTo(Math.min(Math.max(20, width * 0.022), 40), 0)
+    }
     expect(intro.x).toBeCloseTo(gutter, 0)
     expect(row.y + row.height).toBeCloseTo(height - gutter, 0)
     // 넓으면 같은 줄 오른쪽 끝, 좁으면 다음 줄 왼쪽
